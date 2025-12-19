@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Intelligence Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [x-cloak] { display: none !important; }
+        body { background-color: #0f172a; color: #e2e8f0; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .chat-container { height: calc(100vh - 180px); }
+        .product-card { transition: transform 0.2s; }
+        .product-card:hover { transform: translateY(-4px); }
+    </style>
+</head>
+<body x-data="chatApp()" x-init="init()">
+    <div class="max-w-5xl mx-auto px-4 py-8 h-screen flex flex-col">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <i class="fas fa-microchip text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">ProdIntel <span class="text-blue-500">Chat</span></h1>
+            </div>
+            <div class="text-sm text-gray-400">
+                <span class="inline-flex items-center">
+                    <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span> System Online
+                </span>
+            </div>
+        </header>
+
+        <!-- Chat Area -->
+        <main class="flex-1 glass rounded-2xl p-6 overflow-hidden flex flex-col relative mb-4">
+            <div id="chat-box" class="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+                <template x-for="msg in messages" :key="msg.id">
+                    <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                        <div :class="msg.role === 'user' ? 'bg-blue-600 text-white rounded-l-xl rounded-tr-xl' : 'bg-slate-800 text-slate-200 rounded-r-xl rounded-tl-xl'" 
+                             class="max-w-[80%] p-4 shadow-lg">
+                            <p class="text-sm leading-relaxed" x-text="msg.text"></p>
+                            
+                            <!-- Product Cards Container -->
+                            <template x-if="msg.products && msg.products.length > 0">
+                                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <template x-for="product in msg.products">
+                                        <div class="bg-slate-900 border border-slate-700 rounded-lg p-3 product-card">
+                                            <h4 class="font-bold text-blue-400 text-xs uppercase truncate" x-text="product.product_name || 'Product'"></h4>
+                                            <p class="text-[10px] text-gray-400 mt-1 line-clamp-2" x-text="product.description"></p>
+                                            <div class="mt-2 flex justify-between items-end">
+                                                <span class="text-sm font-bold text-white" x-text="formatPrice(product.price, product.currency)"></span>
+                                                <a :href="product.source_url" target="_blank" class="text-blue-500 hover:text-blue-400 transition">
+                                                    <i class="fas fa-external-link-alt text-xs"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                
+                <div x-show="loading" class="flex justify-start">
+                    <div class="bg-slate-800 p-4 rounded-r-xl rounded-tl-xl shadow-lg flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce [animation-delay:-.3s]"></div>
+                        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce [animation-delay:-.5s]"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Input Area -->
+        <footer class="h-20">
+            <form @submit.prevent="sendMessage()" class="relative">
+                <input type="text" x-model="userInput" placeholder="Ask about products, specs or suppliers..." 
+                       class="w-full bg-slate-800 border border-slate-700 rounded-xl py-4 pl-6 pr-14 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-xl text-slate-100 h-16"
+                       :disabled="loading">
+                <button type="submit" 
+                        class="absolute right-3 top-3 bg-blue-600 hover:bg-blue-500 text-white p-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        :disabled="loading || !userInput.trim()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="text-[10px] text-center text-gray-500 mt-2">Powered by Firecrawl & FastAPI. Optimized for Engineering Teams.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

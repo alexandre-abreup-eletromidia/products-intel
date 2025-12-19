@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Database
+backend/product_intelligence.db
+product_intelligence.db
+
+# Docker
+.dockerignore
+
+# OS files
+.DS_Store
+Thumbs.db
